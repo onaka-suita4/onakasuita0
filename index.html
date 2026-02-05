@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>動物パズル完成タイマー</title>
+<style>
+body{
+  font-family: sans-serif;
+  background:#f3f3f3;
+  text-align:center;
+}
+
+.container{
+  margin:30px auto;
+  width:80%;
+  max-width:700px;
+  background:white;
+  padding:20px;
+  border-radius:10px;
+  box-shadow:0 0 10px rgba(0,0,0,.1);
+}
+
+#timer{
+  font-size:40px;
+  margin:20px;
+}
+
+/* パズルの完成図エリア */
+#puzzle-wrapper{
+  width:400px;
+  height:300px;
+  margin:0 auto;
+  position:relative;
+  background-size:cover;
+  background-position:center;
+}
+
+/* ピースのグリッド */
+#puzzle{
+  display:grid;
+  grid-template-columns: repeat(6, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  width:100%;
+  height:100%;
+}
+
+/* 最初は見えないピース */
+.panel{
+  background:white;
+  border:1px solid #ccc;
+  opacity:0;
+  transition:1s;
+}
+
+/* 出現したピース */
+.panel.show{
+  opacity:1;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+  <h2>🧩 動物パズル完成タイマー</h2>
+
+  <div>
+    集中時間（分）：
+    <input type="number" id="totalMin" value="90" min="5" step="5">
+    <button id="setBtn">時間を決定</button>
+  </div>
+
+  <div id="timer">00:00</div>
+
+  <div id="puzzle-wrapper">
+    <div id="puzzle"></div>
+  </div>
+
+  <button id="start">START</button>
+  <button id="stop">STOP</button>
+  <button id="reset">RESET</button>
+</div>
+
+<script>
+const timer = document.getElementById("timer");
+const puzzle = document.getElementById("puzzle");
+const wrapper = document.getElementById("puzzle-wrapper");
+const startBtn = document.getElementById("start");
+const stopBtn = document.getElementById("stop");
+const resetBtn = document.getElementById("reset");
+const setBtn = document.getElementById("setBtn");
+const totalMinInput = document.getElementById("totalMin");
+
+let totalSeconds = 90 * 60;
+let remaining = totalSeconds;
+let interval;
+let panels = [];
+
+// 30種類の動物画像リスト
+const animals = [
+"images/01_cat.jpg",
+"images/02_dog.jpg",
+"images/03_dolphin.jpg",
+"images/04_lion.jpg",
+"images/05_panda.jpg",
+"images/06_tiger.jpg",
+"images/07_elephant.jpg",
+"images/08_giraffe.jpg",
+"images/09_koala.jpg",
+"images/10_kangaroo.jpg",
+"images/11_penguin.jpg",
+"images/12_seal.jpg",
+"images/13_whale.jpg",
+"images/14_shark.jpg",
+"images/15_octopus.jpg",
+"images/16_rabbit.jpg",
+"images/17_hamster.jpg",
+"images/18_fox.jpg",
+"images/19_wolf.jpg",
+"images/20_deer.jpg",
+"images/21_bear.jpg",
+"images/22_polarbear.jpg",
+"images/23_monkey.jpg",
+"images/24_gorilla.jpg",
+"images/25_parrot.jpg",
+"images/26_owl.jpg",
+"images/27_flamingo.jpg",
+"images/28_zebra.jpg",
+"images/29_cheetah.jpg",
+"images/30_horse.jpg"
+];
+
+// ランダムで1枚選ぶ
+function chooseAnimal(){
+  const img = animals[Math.floor(Math.random()*animals.length)];
+  wrapper.style.backgroundImage = `url('${img}')`;
+}
+
+// 18ピースのパズルを作成
+function createPuzzle(){
+  puzzle.innerHTML = "";
+  panels = [];
+
+  for(let i=0;i<18;i++){
+    const p = document.createElement("div");
+    p.className = "panel";
+    puzzle.appendChild(p);
+    panels.push(p);
+  }
+}
+
+// タイマー表示
+function updateDisplay(){
+  let m = Math.floor(remaining/60);
+  let s = remaining%60;
+  timer.textContent =
+    String(m).padStart(2,"0")+":"+
+    String(s).padStart(2,"0");
+}
+
+// 5分ごとに1ピース出現
+function updatePuzzle(){
+  let elapsed = totalSeconds - remaining;
+  let step = Math.floor(elapsed / (5*60));
+
+  for(let i=0;i<panels.length;i++){
+    if(i < step){
+      panels[i].classList.add("show");
+    }
+  }
+}
+
+startBtn.onclick = () => {
+  clearInterval(interval);
+  interval = setInterval(()=>{
+    if(remaining > 0){
+      remaining--;
+      updateDisplay();
+      updatePuzzle();
+    }else{
+      clearInterval(interval);
+    }
+  },1000);
+};
+
+stopBtn.onclick = () => clearInterval(interval);
+
+resetBtn.onclick = () => {
+  clearInterval(interval);
+  remaining = totalSeconds;
+  updateDisplay();
+  createPuzzle();
+};
+
+setBtn.onclick = () => {
+  let m = Number(totalMinInput.value);
+  if(m < 5) m = 5;
+  totalSeconds = m * 60;
+  remaining = totalSeconds;
+  updateDisplay();
+  createPuzzle();
+};
+
+// 初期化
+chooseAnimal();
+createPuzzle();
+updateDisplay();
+</script>
+</body>
+</html>
